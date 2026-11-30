@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: richy2542006
+      MYSQL_DATABASE: placement_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      # If you have a .sql file with your CREATE TABLE + dummy data,
+      # drop it in a folder called init/ and uncomment the line below
+      # so MySQL auto-runs it the first time the container starts:
+      # - ./init:/docker-entrypoint-initdb.d
+
+  app:
+    build: .
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8501:8501"
+    environment:
+      DB_HOST: db   # inside Docker, the app reaches MySQL by service name, not "localhost"
+
+volumes:
+  db_data:
